@@ -1,6 +1,22 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Force canonical non-www and HTTPS on production domain (GET/HEAD only)
+  RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+  RewriteCond %{HTTP_HOST} ^www\.idtn\.co\.id$ [NC]
+  RewriteRule ^(.*)$ https://idtn.co.id/$1 [R=301,L]
+
+  RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+  RewriteCond %{HTTP_HOST} ^idtn\.co\.id$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^(.*)$ https://idtn.co.id/$1 [R=301,L]
+
+  # Redirect direct /index.html requests to root /
+  RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+  RewriteCond %{HTTP_HOST} ^(www\.)?idtn\.co\.id$ [NC]
+  RewriteRule ^index\.html$ https://idtn.co.id/ [R=301,L]
+
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
